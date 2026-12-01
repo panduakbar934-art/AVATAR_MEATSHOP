@@ -168,12 +168,18 @@ export const QrisPaymentModal: React.FC<QrisPaymentModalProps> = ({
           </div>
 
           {/* QRIS Image Display */}
-          <div className="rounded-2xl border border-stone-200 bg-white p-3 flex flex-col items-center">
+          <div className="rounded-2xl border border-stone-200 bg-white p-5 flex flex-col items-center gap-2">
+            <div className="text-xs font-black text-[#191919] uppercase tracking-wider">
+              Scan QRIS Avatar Meatshop
+            </div>
             <img
               src="/assets/qris-avatar-meatshop.jpg"
               alt="QRIS Avatar Meatshop - Scan untuk Pembayaran QRIS"
-              className="w-full max-w-[320px] rounded-xl object-contain shadow-xs"
+              className="w-full max-w-[280px] object-contain"
             />
+            <div className="text-[11px] font-semibold text-stone-500">
+              BAKSO AVATAR • NMID: ID1022190449408
+            </div>
           </div>
 
           {/* Attachment Upload Section */}
