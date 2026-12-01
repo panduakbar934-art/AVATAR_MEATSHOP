@@ -5,7 +5,8 @@ import { useStore } from '../context/StoreContext';
 import { useToast } from '../components/Toast';
 import { formatIDR, formatWeight } from '../utils/currency';
 import { calculateCartTotals } from '../utils/pricing';
-import { FulfillmentMethod, PaymentMethod, OrderItem } from '../types';
+import { FulfillmentMethod, PaymentMethod, OrderItem, PaymentProof } from '../types';
+import { QrisPaymentModal } from '../components/QrisPaymentModal';
 import {
   Truck,
   Store,
@@ -30,6 +31,7 @@ export const Checkout: React.FC = () => {
   const [fulfillmentMethod, setFulfillmentMethod] = useState<FulfillmentMethod>('delivery');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isQrisModalOpen, setIsQrisModalOpen] = useState(false);
 
   // Form validation errors
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -70,13 +72,7 @@ export const Checkout: React.FC = () => {
     return Object.keys(errs).length === 0;
   };
 
-  const handleSubmitOrder = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validate()) {
-      showToast('Mohon lengkapi data form yang diperlukan.', 'error');
-      return;
-    }
-
+  const finalizeOrder = (paymentProof?: PaymentProof) => {
     setIsSubmitting(true);
 
     try {
@@ -102,6 +98,7 @@ export const Checkout: React.FC = () => {
         deliveryFee: totals.appliedDeliveryFee,
         paymentMethod,
         paymentStatus: paymentMethod === 'qris' ? 'Lunas' : 'Belum Dibayar',
+        paymentProof,
         orderStatus: 'Menunggu Konfirmasi',
         items: orderItems,
         subtotal: totals.subtotal,
@@ -109,6 +106,7 @@ export const Checkout: React.FC = () => {
       });
 
       // Clear cart
+      setIsQrisModalOpen(false);
       clearCart();
       showToast('Pesanan berhasil dibuat!', 'success');
 
@@ -120,6 +118,21 @@ export const Checkout: React.FC = () => {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleSubmitOrder = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validate()) {
+      showToast('Mohon lengkapi data form yang diperlukan.', 'error');
+      return;
+    }
+
+    if (paymentMethod === 'qris') {
+      setIsQrisModalOpen(true);
+      return;
+    }
+
+    finalizeOrder();
   };
 
   return (
@@ -368,34 +381,37 @@ export const Checkout: React.FC = () => {
                 <div className="flex-1">
                   <div className="flex items-center gap-1.5 font-bold text-sm text-[#191919]">
                     <QrCode className="w-4 h-4 text-[#FF3B20]" />
-                    <span>QRIS (Simulasi Demo)</span>
+                    <span>QRIS (Scan &amp; Upload Bukti)</span>
                   </div>
                   <div className="text-xs text-stone-500 mt-1">
-                    Simulasi bayar instan via QRIS tanpa potongan biaya admin.
+                    Scan QRIS resmi Avatar Meatshop lalu lampirkan bukti pembayaran Anda.
                   </div>
                   <span className="inline-block mt-2 text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-semibold">
-                    Status: Simulasi Lunas
+                    Pop-up QRIS &amp; Upload Bukti
                   </span>
                 </div>
               </label>
             </div>
 
-            {/* QRIS Demo Card Preview */}
+            {/* QRIS Preview Info */}
             {paymentMethod === 'qris' && (
               <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
-                <div className="w-24 h-24 bg-white p-2 rounded-xl border border-stone-300 shadow-xs flex-shrink-0 flex items-center justify-center">
-                  {/* Decorative QR code graphic */}
-                  <svg className="w-full h-full text-stone-800" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm10-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm14 0h4v2h-4v-2zm-4 0h2v4h-2v-4zm2 2h2v4h-2v-4zm2 2h2v2h-2v-2zm-6-2h2v2h-2v-2z" />
-                  </svg>
+                <div className="w-24 h-24 bg-white p-1.5 rounded-xl border border-stone-300 shadow-xs flex-shrink-0 flex items-center justify-center overflow-hidden">
+                  <img
+                    src="/assets/qris-avatar-meatshop.jpg"
+                    alt="Preview QRIS Avatar Meatshop"
+                    className="w-full h-full object-contain"
+                  />
                 </div>
                 <div className="text-xs text-stone-600 space-y-1">
-                  <div className="font-bold text-stone-900 flex items-center justify-center sm:justify-start gap-1">
-                    <span>QRIS AVATAR MEATSHOP DEMO</span>
-                    <span className="text-[10px] px-1.5 py-0.2 bg-amber-100 text-amber-800 rounded font-semibold">Simulasi</span>
+                  <div className="font-bold text-stone-900 flex items-center justify-center sm:justify-start gap-1.5">
+                    <span>QRIS AVATAR MEATSHOP (BAKSO AVATAR)</span>
+                    <span className="text-[10px] px-1.5 py-0.5 bg-emerald-100 text-emerald-800 rounded font-semibold">
+                      Siap Scan
+                    </span>
                   </div>
                   <p>
-                    Ini adalah simulasi QRIS frontend. Setelah menekan tombol konfirmasi, status pembayaran pesanan Anda akan otomatis diset Lunas (Demo).
+                    Klik tombol <strong>Konfirmasi Pesanan Sekarang</strong> untuk memunculkan pop-up QRIS ukuran penuh dan melampirkan bukti pembayaran Anda.
                   </p>
                 </div>
               </div>
@@ -475,6 +491,14 @@ export const Checkout: React.FC = () => {
           </div>
         </div>
       </form>
+
+      <QrisPaymentModal
+        isOpen={isQrisModalOpen}
+        onClose={() => setIsQrisModalOpen(false)}
+        totalAmount={totals.grandTotal}
+        customerName={customerName.trim() || 'Pelanggan'}
+        onConfirmPayment={(paymentProof) => finalizeOrder(paymentProof)}
+      />
     </div>
   );
 };

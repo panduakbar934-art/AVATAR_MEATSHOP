@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
 import { formatIDR, formatWeight } from '../utils/currency';
 import { generateWhatsAppOrderUrl } from '../utils/whatsapp';
+import { PaymentProofViewer } from '../components/PaymentProofViewer';
 import {
   CheckCircle2,
   MessageSquare,
@@ -120,7 +121,7 @@ export const OrderSuccess: React.FC = () => {
           <div>
             <span className="text-stone-400 block mb-0.5">Metode Pembayaran:</span>
             <span className="font-bold text-stone-900 uppercase">
-              {order.paymentMethod === 'cod' ? 'COD (Bayar di Tempat)' : 'QRIS (Simulasi Demo)'}
+              {order.paymentMethod === 'cod' ? 'COD (Bayar di Tempat)' : 'QRIS'}
             </span>
             <span
               className={`ml-1.5 px-1.5 py-0.2 rounded font-semibold text-[10px] ${
@@ -181,6 +182,16 @@ export const OrderSuccess: React.FC = () => {
             <span className="text-xl text-[#FF3B20]">{formatIDR(order.total)}</span>
           </div>
         </div>
+
+        {/* Payment Proof Section */}
+        {order.paymentProof && (
+          <div className="space-y-2 pt-2">
+            <h3 className="font-bold text-xs uppercase tracking-wider text-stone-500">
+              Bukti Pembayaran Terlampir
+            </h3>
+            <PaymentProofViewer paymentProof={order.paymentProof} />
+          </div>
+        )}
       </div>
 
       {/* Navigation actions */}
@@ -191,6 +202,13 @@ export const OrderSuccess: React.FC = () => {
         >
           <Home className="w-4 h-4" />
           <span>Kembali ke Beranda</span>
+        </Link>
+        <Link
+          to="/orders"
+          className="w-full sm:w-auto px-6 py-3.5 rounded-xl border border-stone-300 hover:bg-stone-100 text-stone-800 font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2"
+        >
+          <CreditCard className="w-4 h-4 text-[#FF3B20]" />
+          <span>Riwayat Pemesanan</span>
         </Link>
         <Link
           to="/products"

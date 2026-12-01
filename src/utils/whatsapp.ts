@@ -36,6 +36,10 @@ export function generateWhatsAppOrderUrl(targetStorePhone: string, order: Order)
 
   const notesText = order.orderNotes ? `\nCatatan: ${order.orderNotes}` : '';
 
+  const proofLine = order.paymentProof
+    ? `\n*Bukti Pembayaran:* Terlampir (${order.paymentProof.fileName})`
+    : '';
+
   const message = `Halo Avatar Meatshop, saya ingin konfirmasi pesanan baru:
 
 📋 *DETAIL PESANAN*
@@ -53,8 +57,8 @@ ${itemsText}
 Subtotal: ${formatIDR(order.subtotal)}
 Ongkos Kirim: ${formatIDR(order.deliveryFee)}
 *Total Pembayaran:* ${formatIDR(order.total)}
-*Metode Pembayaran:* ${order.paymentMethod === 'cod' ? 'COD (Bayar di Tempat)' : 'QRIS (Simulasi Demo)'}
-*Status Pembayaran:* ${order.paymentStatus}${notesText}
+*Metode Pembayaran:* ${order.paymentMethod === 'cod' ? 'COD (Bayar di Tempat)' : 'QRIS'}
+*Status Pembayaran:* ${order.paymentStatus}${proofLine}${notesText}
 
 Mohon segera diproses pesanan saya. Terima kasih! 🙏`;
 

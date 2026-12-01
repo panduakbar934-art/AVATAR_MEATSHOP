@@ -8,7 +8,9 @@ const DB_VERSION = 1;
 const STORE_NAME = 'product_images';
 
 const MAX_IMAGE_SIZE_BYTES = 3 * 1024 * 1024; // 3 MB
+const MAX_PROOF_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+const ALLOWED_PROOF_MIME_TYPES = [...ALLOWED_MIME_TYPES, 'application/pdf'];
 
 function openDB(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -56,6 +58,67 @@ export function validateImage(file: File): { isValid: boolean; error?: string } 
     };
   }
   return { isValid: true };
+}
+
+/**
+ * Validates payment proof attachment (Max 5MB, JPG/PNG/WEBP/PDF)
+ */
+export function validatePaymentProof(file: File): { isValid: boolean; error?: string } {
+  if (!file) {
+    return { isValid: false, error: 'File bukti pembayaran tidak ditemukan.' };
+  }
+  const mime = file.type.toLowerCase();
+  const isPdfByExt = file.name.toLowerCase().endsWith('.pdf');
+  if (!ALLOWED_PROOF_MIME_TYPES.includes(mime) && !isPdfByExt) {
+    return {
+      isValid: false,
+      error: 'Format tidak didukung. Harap gunakan gambar (JPG, PNG, WEBP) atau PDF.',
+    };
+  }
+  if (file.size > MAX_PROOF_SIZE_BYTES) {
+    return {
+      isValid: false,
+      error: 'Ukuran file bukti pembayaran melebihi batas 5 MB.',
+    };
+  }
+  return { isValid: true };
+}
+
+/**
+ * Saves a payment proof attachment (image or PDF) into IndexedDB and returns fileId
+ */
+export async function savePaymentProof(file: File): Promise<string> {
+  const validation = validatePaymentProof(file);
+  if (!validation.isValid) {
+    throw new Error(validation.error || 'Validasi bukti pembayaran gagal');
+  }
+
+  const db = await openDB();
+  const fileId = `proof_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE_NAME, 'readwrite');
+    const store = transaction.objectStore(STORE_NAME);
+
+    const record = {
+      id: fileId,
+      name: file.name,
+      type: file.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg'),
+      size: file.size,
+      blob: file,
+      createdAt: new Date().toISOString(),
+    };
+
+    const request = store.put(record);
+
+    request.onsuccess = () => {
+      resolve(fileId);
+    };
+
+    request.onerror = () => {
+      reject(request.error || new Error('Gagal menyimpan bukti pembayaran ke penyimpanan lokal'));
+    };
+  });
 }
 
 /**

@@ -5,6 +5,7 @@ import { Order, OrderStatus, PaymentStatus } from '../../types';
 import { formatIDR, formatWeight } from '../../utils/currency';
 import { generateAdminOrderContactUrl } from '../../utils/whatsapp';
 import { exportOrdersToCSV } from '../../utils/csvHandler';
+import { PaymentProofViewer } from '../../components/PaymentProofViewer';
 import {
   ClipboardList,
   Search,
@@ -12,11 +13,7 @@ import {
   Eye,
   MessageCircle,
   X,
-  AlertCircle,
-  CheckCircle2,
-  Truck,
-  Store,
-  RotateCcw,
+  FileCheck2,
 } from 'lucide-react';
 
 export const AdminOrders: React.FC = () => {
@@ -24,6 +21,7 @@ export const AdminOrders: React.FC = () => {
   const { showToast } = useToast();
 
   const [selectedStatus, setSelectedStatus] = useState<string>('Semua');
+  const [onlyWithProof, setOnlyWithProof] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [viewingOrder, setViewingOrder] = useState<Order | null>(null);
 
@@ -59,6 +57,7 @@ export const AdminOrders: React.FC = () => {
   };
 
   const filteredOrders = orders.filter((o) => {
+    if (onlyWithProof && !o.paymentProof) return false;
     if (selectedStatus !== 'Semua' && o.orderStatus !== selectedStatus) return false;
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
@@ -110,6 +109,17 @@ export const AdminOrders: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+          <button
+            onClick={() => setOnlyWithProof((prev) => !prev)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1 ${
+              onlyWithProof
+                ? 'bg-emerald-600 text-white'
+                : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+            }`}
+          >
+            <FileCheck2 className="w-3.5 h-3.5" />
+            <span>Bukti Bayar ({orders.filter((o) => Boolean(o.paymentProof)).length})</span>
+          </button>
           {['Semua', ...statusOptions].map((st) => (
             <button
               key={st}
@@ -139,13 +149,14 @@ export const AdminOrders: React.FC = () => {
                 <th className="py-3 px-4 font-bold text-right">Total Tagihan</th>
                 <th className="py-3 px-4 font-bold text-center">Status Pesanan</th>
                 <th className="py-3 px-4 font-bold text-center">Pembayaran</th>
+                <th className="py-3 px-4 font-bold text-center">Bukti Bayar</th>
                 <th className="py-3 px-4 font-bold text-right">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
               {filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-stone-400">
+                  <td colSpan={9} className="py-8 text-center text-stone-400">
                     Tidak ada transaksi yang cocok dengan filter.
                   </td>
                 </tr>
@@ -218,6 +229,19 @@ export const AdminOrders: React.FC = () => {
                           <option value="Belum Dibayar">Belum Dibayar</option>
                           <option value="Lunas">Lunas</option>
                         </select>
+                      </td>
+                      <td className="py-3 px-4 text-center">
+                        {order.paymentProof ? (
+                          <button
+                            onClick={() => setViewingOrder(order)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold transition-colors"
+                          >
+                            <FileCheck2 className="w-3.5 h-3.5" />
+                            <span>Lihat Bukti</span>
+                          </button>
+                        ) : (
+                          <span className="text-stone-400 text-[11px]">-</span>
+                        )}
                       </td>
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
@@ -338,6 +362,16 @@ export const AdminOrders: React.FC = () => {
                   <span className="text-[#FF3B20]">{formatIDR(viewingOrder.total)}</span>
                 </div>
               </div>
+
+              {/* Payment Proof Attachment */}
+              {viewingOrder.paymentProof && (
+                <div className="space-y-2">
+                  <span className="font-bold text-[11px] text-stone-500 uppercase tracking-wider">
+                    Bukti Pembayaran Pelanggan:
+                  </span>
+                  <PaymentProofViewer paymentProof={viewingOrder.paymentProof} />
+                </div>
+              )}
             </div>
 
             <div className="pt-2 flex items-center justify-between border-t border-stone-100">

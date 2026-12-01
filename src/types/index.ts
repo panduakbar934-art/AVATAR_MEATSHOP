@@ -60,6 +60,14 @@ export interface OrderItem {
   subtotal: number;
 }
 
+export interface PaymentProof {
+  fileId: string;
+  fileName: string;
+  fileType: string;
+  fileSize: number;
+  uploadedAt: string;
+}
+
 export interface Order {
   id: string; // AVT-YYYYMMDD-XXXX
   customerName: string;
@@ -70,6 +78,7 @@ export interface Order {
   deliveryFee: number;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
+  paymentProof?: PaymentProof;
   orderStatus: OrderStatus;
   items: OrderItem[];
   subtotal: number;

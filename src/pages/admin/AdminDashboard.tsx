@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../../context/StoreContext';
 import { formatIDR, formatNumber, formatWeight } from '../../utils/currency';
+import { PaymentProofViewer } from '../../components/PaymentProofViewer';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -27,6 +28,7 @@ import {
   ArrowDownLeft,
   Calendar,
   ExternalLink,
+  FileCheck2,
 } from 'lucide-react';
 
 export const AdminDashboard: React.FC = () => {
@@ -43,6 +45,7 @@ export const AdminDashboard: React.FC = () => {
   const lowStockThreshold = settings.lowStockThreshold || 15;
   const lowStockProducts = products.filter((p) => p.stock <= lowStockThreshold);
   const recentOrders = orders.slice(0, 5);
+  const ordersWithProof = orders.filter((o) => Boolean(o.paymentProof)).slice(0, 4);
 
   // Chart 1: Daily Sales Trend (from orders)
   const salesByDateData = useMemo(() => {
@@ -381,12 +384,68 @@ export const AdminDashboard: React.FC = () => {
 
                 <div className="text-right">
                   <div className="font-bold text-stone-900">{formatIDR(order.total)}</div>
-                  <div className="text-[10px] text-stone-400 uppercase">{order.paymentMethod}</div>
+                  <div className="text-[10px] text-stone-400 uppercase flex items-center justify-end gap-1">
+                    <span>{order.paymentMethod}</span>
+                    {order.paymentProof && (
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 font-bold normal-case">
+                        <FileCheck2 className="w-2.5 h-2.5" />
+                        Bukti
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}
           </div>
         </div>
+      </div>
+
+      {/* Bukti Pembayaran QRIS Terbaru */}
+      <div className="bg-white p-6 rounded-3xl border border-stone-200/80 shadow-xs space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <FileCheck2 className="w-4 h-4 text-emerald-600" />
+            <h3 className="font-bold text-base text-[#191919]">
+              Bukti Pembayaran Pelanggan Terbaru
+            </h3>
+          </div>
+          <Link
+            to="/admin/orders"
+            className="text-xs font-bold text-[#FF3B20] hover:underline flex items-center gap-1"
+          >
+            <span>Lihat di Kelola Pesanan</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        {ordersWithProof.length === 0 ? (
+          <p className="text-xs text-stone-400 py-4 text-center">
+            Belum ada lampiran bukti pembayaran QRIS yang masuk.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {ordersWithProof.map((order) => (
+              <div
+                key={order.id}
+                className="p-4 rounded-2xl border border-stone-200/70 bg-stone-50/50 space-y-3"
+              >
+                <div className="flex items-center justify-between text-xs">
+                  <div>
+                    <span className="font-mono font-bold text-[#FF3B20]">{order.id}</span>
+                    <div className="font-bold text-stone-900">{order.customerName}</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-black text-stone-900">{formatIDR(order.total)}</div>
+                    <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                      {order.paymentStatus}
+                    </span>
+                  </div>
+                </div>
+                <PaymentProofViewer paymentProof={order.paymentProof} />
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

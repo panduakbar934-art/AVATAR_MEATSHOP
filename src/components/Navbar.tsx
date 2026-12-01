@@ -32,6 +32,7 @@ export const Navbar: React.FC = () => {
   const navLinks = [
     { name: 'Beranda', path: '/' },
     { name: 'Katalog Produk', path: '/products' },
+    { name: 'Riwayat Pesanan', path: '/orders' },
     { name: 'Tentang Kami', path: '/about' },
     { name: 'Kontak', path: '/contact' },
   ];
@@ -50,7 +51,7 @@ export const Navbar: React.FC = () => {
           <BrandLogo size="md" />
 
           {/* Desktop Nav Links */}
-          <nav className="hidden md:flex items-center gap-8">
+          <nav className="hidden md:flex items-center gap-6 lg:gap-8">
             {navLinks.map((link) => (
               <NavLink
                 key={link.path}
