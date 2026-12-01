@@ -34,25 +34,36 @@ function safeSetItem<T>(key: string, value: T): void {
   }
 }
 
+function syncDefaultCatalogImages(items: Product[]): { items: Product[]; changed: boolean } {
+  let changed = false;
+  const synced = items.map((item) => {
+    const freshDefault = INITIAL_PRODUCTS.find((p) => p.id === item.id);
+    if (freshDefault && !item.imageId && item.image.includes('unsplash.com') && item.image !== freshDefault.image) {
+      changed = true;
+      return { ...item, image: freshDefault.image };
+    }
+    return item;
+  });
+  return { items: synced, changed };
+}
+
 export function loadProducts(): Product[] {
   const data = safeGetItem<Product[]>(STORAGE_KEYS.PRODUCTS, []);
   if (!data || data.length === 0) {
     const legacyV3 = safeGetItem<Product[]>(STORAGE_KEYS.LEGACY_PRODUCTS_V3, []);
     if (legacyV3 && legacyV3.length > 0) {
-      const migrated = legacyV3.map((item) => {
-        const freshDefault = INITIAL_PRODUCTS.find((p) => p.id === item.id);
-        if (freshDefault && !item.imageId && item.image.includes('unsplash.com')) {
-          return { ...item, image: freshDefault.image };
-        }
-        return item;
-      });
+      const { items: migrated } = syncDefaultCatalogImages(legacyV3);
       safeSetItem(STORAGE_KEYS.PRODUCTS, migrated);
       return migrated;
     }
     safeSetItem(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS);
     return INITIAL_PRODUCTS;
   }
-  return data;
+  const { items: synced, changed } = syncDefaultCatalogImages(data);
+  if (changed) {
+    safeSetItem(STORAGE_KEYS.PRODUCTS, synced);
+  }
+  return synced;
 }
 
 export function saveProducts(products: Product[]): void {

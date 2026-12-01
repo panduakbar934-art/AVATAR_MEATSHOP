@@ -284,7 +284,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     unit: 'kg',
     stock: 40.0,
     cost_price: 31000,
-    image: 'https://images.unsplash.com/photo-1587593810167-a84920ea0781?auto=format&fit=crop&w=800&q=80',
+    image: '/assets/products/paha-ayam.jpg',
     imageId: null,
     isActive: true,
     isFeatured: true,
