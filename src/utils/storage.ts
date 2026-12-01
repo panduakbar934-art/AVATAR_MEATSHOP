@@ -4,7 +4,8 @@ import { INITIAL_ORDERS, INITIAL_MOVEMENTS, INITIAL_SETTINGS } from '../data/ini
 import { clearAllImages } from './imageStorage';
 
 const STORAGE_KEYS = {
-  PRODUCTS: 'avatar_meatshop_products_v3',
+  PRODUCTS: 'avatar_meatshop_products_v4',
+  LEGACY_PRODUCTS_V3: 'avatar_meatshop_products_v3',
   ORDERS: 'avatar_meatshop_orders_v3',
   MOVEMENTS: 'avatar_meatshop_movements_v3',
   SETTINGS: 'avatar_meatshop_settings_v3',
@@ -36,6 +37,18 @@ function safeSetItem<T>(key: string, value: T): void {
 export function loadProducts(): Product[] {
   const data = safeGetItem<Product[]>(STORAGE_KEYS.PRODUCTS, []);
   if (!data || data.length === 0) {
+    const legacyV3 = safeGetItem<Product[]>(STORAGE_KEYS.LEGACY_PRODUCTS_V3, []);
+    if (legacyV3 && legacyV3.length > 0) {
+      const migrated = legacyV3.map((item) => {
+        const freshDefault = INITIAL_PRODUCTS.find((p) => p.id === item.id);
+        if (freshDefault && !item.imageId && item.image.includes('unsplash.com')) {
+          return { ...item, image: freshDefault.image };
+        }
+        return item;
+      });
+      safeSetItem(STORAGE_KEYS.PRODUCTS, migrated);
+      return migrated;
+    }
     safeSetItem(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS);
     return INITIAL_PRODUCTS;
   }

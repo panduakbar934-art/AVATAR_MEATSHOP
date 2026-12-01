@@ -51,7 +51,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           item.unitPrice !== freshPrice ||
           item.subtotal !== freshSubtotal ||
           item.product.name !== freshProduct.name ||
-          item.product.stock !== freshProduct.stock
+          item.product.stock !== freshProduct.stock ||
+          item.product.image !== freshProduct.image
         ) {
           changed = true;
           return {

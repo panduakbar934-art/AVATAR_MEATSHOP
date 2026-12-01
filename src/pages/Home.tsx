@@ -23,7 +23,7 @@ export const Home: React.FC = () => {
       id: 'daging-sapi',
       name: 'Daging Sapi',
       desc: 'Daging sapi segar & tetelan gurih untuk rendang, semur, dan sup.',
-      image: 'https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=800&q=80',
+      image: '/assets/products/daging-sapi.jpg',
       categoryQuery: 'Daging Sapi',
       count: products.filter((p) => p.category === 'Daging Sapi').length,
     },
@@ -31,7 +31,7 @@ export const Home: React.FC = () => {
       id: 'daging-ayam',
       name: 'Daging Ayam',
       desc: 'Fillet dada dan paha ayam segar tanpa tulang, higienis siap olah.',
-      image: 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=800&q=80',
+      image: '/assets/products/fillet-dada-ayam.jpg',
       categoryQuery: 'Daging Ayam',
       count: products.filter((p) => p.category === 'Daging Ayam').length,
     },
@@ -39,7 +39,7 @@ export const Home: React.FC = () => {
       id: 'jeroan',
       name: 'Jeroan',
       desc: 'Babat sapi, ati ampela, dan usus ayam bersih tanpa bau amis.',
-      image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80',
+      image: '/assets/products/ati-ampela.jpg',
       categoryQuery: 'Jeroan',
       count: products.filter((p) => p.category.toLowerCase().includes('jeroan')).length,
     },
@@ -47,7 +47,7 @@ export const Home: React.FC = () => {
       id: 'produk-lainnya',
       name: 'Produk Lainnya',
       desc: 'Sayap utuh, ceker bersih, kerongkongan kaldu, & tulang iga sapi.',
-      image: 'https://images.unsplash.com/photo-1587593810167-a84920ea0781?auto=format&fit=crop&w=800&q=80',
+      image: '/assets/products/iga-sapi.jpg',
       categoryQuery: 'Semua',
       count: products.filter(
         (p) =>
@@ -140,7 +140,7 @@ export const Home: React.FC = () => {
             <div className="lg:col-span-5 relative">
               <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white aspect-[4/3] bg-stone-100">
                 <img
-                  src="https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=1000&q=80"
+                  src="/assets/products/daging-sapi.jpg"
                   alt="Daging Segar Avatar Meatshop"
                   className="w-full h-full object-cover"
                 />
