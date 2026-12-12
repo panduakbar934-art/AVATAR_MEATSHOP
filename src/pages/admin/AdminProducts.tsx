@@ -174,8 +174,7 @@ export const AdminProducts: React.FC = () => {
       return;
     }
 
-    const defaultFallbackImg =
-      'https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=800&q=80';
+    const defaultFallbackImg = '/images/raw-beef-cuts.jpg';
 
     if (editingProduct) {
       updateProduct(editingProduct.id, {

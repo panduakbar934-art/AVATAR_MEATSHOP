@@ -205,7 +205,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           unit: vp.unit || 'kg',
           stock: cleanStock,
           cost_price: vp.cost_price || 0,
-          image: vp.image || 'https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=800&q=80',
+          image: vp.image || '/images/raw-beef-cuts.jpg',
           isActive: true,
           isFeatured: false,
         };

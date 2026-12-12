@@ -33,13 +33,40 @@ function safeSetItem<T>(key: string, value: T): void {
   }
 }
 
+const LEGACY_REPLACED_IMAGE_PREFIXES = [
+  'https://images.unsplash.com/photo-1558030006-450675393462',
+  'https://images.unsplash.com/photo-1588168333986-5078d3ae3976',
+  'https://images.unsplash.com/photo-1544025162-d76694265947',
+  'https://images.unsplash.com/photo-1527477396000-e27163b481c2',
+  'https://images.unsplash.com/photo-1604503468506-a8da13d82791',
+];
+
 export function loadProducts(): Product[] {
   const data = safeGetItem<Product[]>(STORAGE_KEYS.PRODUCTS, []);
   if (!data || data.length === 0) {
     safeSetItem(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS);
     return INITIAL_PRODUCTS;
   }
-  return data;
+
+  let hasMigratedImages = false;
+  const initialById = new Map(INITIAL_PRODUCTS.map((item) => [item.id, item]));
+  const migrated = data.map((product) => {
+    if (
+      !product.imageId &&
+      LEGACY_REPLACED_IMAGE_PREFIXES.some((prefix) => product.image?.startsWith(prefix))
+    ) {
+      hasMigratedImages = true;
+      const replacement = initialById.get(product.id)?.image || '/images/raw-beef-cuts.jpg';
+      return { ...product, image: replacement };
+    }
+    return product;
+  });
+
+  if (hasMigratedImages) {
+    safeSetItem(STORAGE_KEYS.PRODUCTS, migrated);
+  }
+
+  return migrated;
 }
 
 export function saveProducts(products: Product[]): void {
