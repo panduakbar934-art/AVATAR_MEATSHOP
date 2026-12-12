@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { BrandLogo } from '../components/BrandLogo';
+import { useStore } from '../context/StoreContext';
+import { ProductImage } from '../components/ProductImage';
 import {
   ShieldCheck,
   CheckCircle2,
@@ -13,6 +14,10 @@ import {
 } from 'lucide-react';
 
 export const About: React.FC = () => {
+  const { products } = useStore();
+  const activeProducts = products.filter((p) => p.isActive);
+  const galleryProducts = (activeProducts.length >= 4 ? activeProducts : products).slice(0, 4);
+
   const values = [
     {
       title: 'Kesegaran Maksimal',
@@ -83,34 +88,21 @@ export const About: React.FC = () => {
 
         {/* Right Gallery Showcase */}
         <div className="lg:col-span-6 grid grid-cols-2 gap-4">
-          <div className="rounded-3xl overflow-hidden shadow-lg border border-stone-200">
-            <img
-              src="https://images.unsplash.com/photo-1603048588665-791ca8aea617?auto=format&fit=crop&w=600&q=80"
-              alt="Quality Butcher Craft"
-              className="w-full h-56 object-cover hover:scale-105 transition-transform duration-500"
-            />
-          </div>
-          <div className="rounded-3xl overflow-hidden shadow-lg border border-stone-200 mt-6">
-            <img
-              src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80"
-              alt="Fresh Chilled Meat Cuts"
-              className="w-full h-56 object-cover hover:scale-105 transition-transform duration-500"
-            />
-          </div>
-          <div className="rounded-3xl overflow-hidden shadow-lg border border-stone-200">
-            <img
-              src="https://images.unsplash.com/photo-1588168333986-5078d3ae3976?auto=format&fit=crop&w=600&q=80"
-              alt="Premium Raw Beef"
-              className="w-full h-56 object-cover hover:scale-105 transition-transform duration-500"
-            />
-          </div>
-          <div className="rounded-3xl overflow-hidden shadow-lg border border-stone-200 mt-6">
-            <img
-              src="https://images.unsplash.com/photo-1587593810167-a84920ea0781?auto=format&fit=crop&w=600&q=80"
-              alt="Poultry Clean Packaging"
-              className="w-full h-56 object-cover hover:scale-105 transition-transform duration-500"
-            />
-          </div>
+          {galleryProducts.map((product, idx) => (
+            <div
+              key={product.id}
+              className={`rounded-3xl overflow-hidden shadow-lg border border-stone-200 bg-stone-100 self-start ${
+                idx % 2 === 1 ? 'mt-6' : ''
+              }`}
+            >
+              <ProductImage
+                image={product.image}
+                imageId={product.imageId}
+                alt={product.name}
+                className="w-full h-56 object-cover hover:scale-105 transition-transform duration-500"
+              />
+            </div>
+          ))}
         </div>
       </div>
 
