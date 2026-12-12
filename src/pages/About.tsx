@@ -1,22 +1,41 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { useStore } from '../context/StoreContext';
-import { ProductImage } from '../components/ProductImage';
 import {
   ShieldCheck,
-  CheckCircle2,
   Sparkles,
-  Award,
   ArrowRight,
-  Truck,
   HeartHandshake,
   Users,
 } from 'lucide-react';
 
+const FRESH_RAW_MEAT_GALLERY = [
+  {
+    src: '/images/raw-beef-cuts.jpg',
+    alt: 'Potongan Daging Sapi Mentah Segar',
+    title: 'Daging Sapi Segar',
+    tag: 'Potongan Harian',
+  },
+  {
+    src: '/images/raw-beef-ribs.jpg',
+    alt: 'Iga Sapi Mentah Segar Pilihan',
+    title: 'Iga Sapi Pilihan',
+    tag: 'Marbling Alami',
+  },
+  {
+    src: '/images/raw-chicken-fillet.jpg',
+    alt: 'Fillet Dada Ayam Mentah Segar',
+    title: 'Fillet Dada Ayam',
+    tag: 'Boneless Higienis',
+  },
+  {
+    src: '/images/raw-chicken-wings.jpg',
+    alt: 'Sayap Ayam Mentah Segar Utuh',
+    title: 'Sayap Ayam Segar',
+    tag: 'Chilled 0–4°C',
+  },
+];
+
 export const About: React.FC = () => {
-  const { products } = useStore();
-  const activeProducts = products.filter((p) => p.isActive);
-  const galleryProducts = (activeProducts.length >= 4 ? activeProducts : products).slice(0, 4);
 
   const values = [
     {
@@ -87,20 +106,29 @@ export const About: React.FC = () => {
         </div>
 
         {/* Right Gallery Showcase */}
-        <div className="lg:col-span-6 grid grid-cols-2 gap-4">
-          {galleryProducts.map((product, idx) => (
+        <div className="lg:col-span-6 grid grid-cols-2 gap-4 items-start">
+          {FRESH_RAW_MEAT_GALLERY.map((item, idx) => (
             <div
-              key={product.id}
-              className={`rounded-3xl overflow-hidden shadow-lg border border-stone-200 bg-stone-100 self-start ${
+              key={item.src}
+              className={`group relative rounded-3xl overflow-hidden shadow-lg border-2 border-white bg-stone-200 aspect-[4/3] ${
                 idx % 2 === 1 ? 'mt-6' : ''
               }`}
             >
-              <ProductImage
-                image={product.image}
-                imageId={product.imageId}
-                alt={product.name}
-                className="w-full h-56 object-cover hover:scale-105 transition-transform duration-500"
+              <img
+                src={item.src}
+                alt={item.alt}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                loading="lazy"
               />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent pointer-events-none" />
+              <div className="absolute bottom-3 left-3 right-3 text-white pointer-events-none">
+                <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                  {item.tag}
+                </span>
+                <p className="text-xs sm:text-sm font-bold leading-tight truncate">
+                  {item.title}
+                </p>
+              </div>
             </div>
           ))}
         </div>
