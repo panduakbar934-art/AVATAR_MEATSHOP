@@ -1,17 +1,22 @@
-import { Product, Order, InventoryMovement, StoreSettings, CartItem } from '../types';
+import { Product, Order, InventoryMovement, StoreSettings, CartItem, CustomerUser } from '../types';
 import { INITIAL_PRODUCTS } from '../data/products';
 import { INITIAL_ORDERS, INITIAL_MOVEMENTS, INITIAL_SETTINGS } from '../data/initialInventory';
-import { clearAllImages } from './imageStorage';
 
 const STORAGE_KEYS = {
   PRODUCTS: 'avatar_meatshop_products_v4',
   LEGACY_PRODUCTS_V3: 'avatar_meatshop_products_v3',
-  ORDERS: 'avatar_meatshop_orders_v3',
-  MOVEMENTS: 'avatar_meatshop_movements_v3',
+  ORDERS: 'avatar_meatshop_orders_prod_v1',
+  MOVEMENTS: 'avatar_meatshop_movements_prod_v1',
   SETTINGS: 'avatar_meatshop_settings_v3',
   CART: 'avatar_meatshop_cart_v3',
-  ADMIN_AUTH: 'avatar_meatshop_admin_auth_v3',
+  ADMIN_AUTH: 'admin_auth',
+  CUSTOMER_AUTH: 'customer_auth',
+  CUSTOMER_ACCOUNTS: 'avatar_meatshop_customers_v1',
 };
+
+export interface StoredCustomerAccount extends CustomerUser {
+  password: string;
+}
 
 function safeGetItem<T>(key: string, fallback: T): T {
   if (typeof window === 'undefined') return fallback;
@@ -71,12 +76,7 @@ export function saveProducts(products: Product[]): void {
 }
 
 export function loadOrders(): Order[] {
-  const data = safeGetItem<Order[]>(STORAGE_KEYS.ORDERS, []);
-  if (!data || data.length === 0) {
-    safeSetItem(STORAGE_KEYS.ORDERS, INITIAL_ORDERS);
-    return INITIAL_ORDERS;
-  }
-  return data;
+  return safeGetItem<Order[]>(STORAGE_KEYS.ORDERS, INITIAL_ORDERS);
 }
 
 export function saveOrders(orders: Order[]): void {
@@ -84,12 +84,7 @@ export function saveOrders(orders: Order[]): void {
 }
 
 export function loadMovements(): InventoryMovement[] {
-  const data = safeGetItem<InventoryMovement[]>(STORAGE_KEYS.MOVEMENTS, []);
-  if (!data || data.length === 0) {
-    safeSetItem(STORAGE_KEYS.MOVEMENTS, INITIAL_MOVEMENTS);
-    return INITIAL_MOVEMENTS;
-  }
-  return data;
+  return safeGetItem<InventoryMovement[]>(STORAGE_KEYS.MOVEMENTS, INITIAL_MOVEMENTS);
 }
 
 export function saveMovements(movements: InventoryMovement[]): void {
@@ -126,19 +121,23 @@ export function saveAdminAuth(isAuthed: boolean): void {
   }
 }
 
-/**
- * Resets all demo data to default clean initial mock state and clears image cache
- */
-export async function resetAllDemoData(): Promise<void> {
+export function loadCustomerAuth(): CustomerUser | null {
+  return safeGetItem<CustomerUser | null>(STORAGE_KEYS.CUSTOMER_AUTH, null);
+}
+
+export function saveCustomerAuth(user: CustomerUser | null): void {
   if (typeof window === 'undefined') return;
-  safeSetItem(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS);
-  safeSetItem(STORAGE_KEYS.ORDERS, INITIAL_ORDERS);
-  safeSetItem(STORAGE_KEYS.MOVEMENTS, INITIAL_MOVEMENTS);
-  safeSetItem(STORAGE_KEYS.SETTINGS, INITIAL_SETTINGS);
-  safeSetItem(STORAGE_KEYS.CART, []);
-  try {
-    await clearAllImages();
-  } catch (e) {
-    console.error('Failed to clear images during reset:', e);
+  if (user) {
+    safeSetItem(STORAGE_KEYS.CUSTOMER_AUTH, user);
+  } else {
+    localStorage.removeItem(STORAGE_KEYS.CUSTOMER_AUTH);
   }
+}
+
+export function loadCustomerAccounts(): StoredCustomerAccount[] {
+  return safeGetItem<StoredCustomerAccount[]>(STORAGE_KEYS.CUSTOMER_ACCOUNTS, []);
+}
+
+export function saveCustomerAccounts(accounts: StoredCustomerAccount[]): void {
+  safeSetItem(STORAGE_KEYS.CUSTOMER_ACCOUNTS, accounts);
 }

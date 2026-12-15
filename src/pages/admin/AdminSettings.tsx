@@ -10,18 +10,15 @@ import {
   MapPin,
   Clock,
   Truck,
-  RotateCcw,
   Save,
   ShieldAlert,
-  AlertTriangle,
 } from 'lucide-react';
 
 export const AdminSettings: React.FC = () => {
-  const { settings, updateSettings, resetDemo } = useStore();
+  const { settings, updateSettings } = useStore();
   const { showToast } = useToast();
 
   const [form, setForm] = useState<StoreSettings>({ ...settings });
-  const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,14 +30,7 @@ export const AdminSettings: React.FC = () => {
       deliveryFee: Number(form.deliveryFee) || 0,
       lowStockThreshold: Number(form.lowStockThreshold) || 15,
     });
-    showToast('Pengaturan toko berhasil disimpan ke penyimpanan lokal.', 'success');
-  };
-
-  const handleConfirmReset = () => {
-    resetDemo();
-    setForm(settings);
-    setIsResetConfirmOpen(false);
-    showToast('Seluruh data demo toko dan inventaris berhasil dikembalikan ke awal.', 'info');
+    showToast('Pengaturan toko berhasil disimpan.', 'success');
   };
 
   return (
@@ -180,59 +170,6 @@ export const AdminSettings: React.FC = () => {
           </button>
         </div>
       </form>
-
-      {/* Danger Zone: Demo Reset */}
-      <div className="bg-red-50/50 rounded-3xl border border-red-200 p-6 sm:p-8 space-y-4">
-        <div className="flex items-center gap-2 text-red-700">
-          <AlertTriangle className="w-5 h-5 text-red-600" />
-          <h3 className="font-bold text-base text-red-900">Zona Reset Demo Data</h3>
-        </div>
-        <p className="text-xs text-red-700 leading-relaxed">
-          Tombol ini akan menghapus semua produk tambahan, perubahan stok, dan riwayat pesanan yang Anda buat di browser ini, kemudian mengembalikannya ke kondisi demo default Avatar Meatshop.
-        </p>
-
-        <button
-          type="button"
-          onClick={() => setIsResetConfirmOpen(true)}
-          className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider shadow-xs flex items-center gap-2 transition-colors"
-        >
-          <RotateCcw className="w-4 h-4" />
-          <span>Reset Semua Data Demo ke Awal</span>
-        </button>
-      </div>
-
-      {/* Confirmation Modal */}
-      {isResetConfirmOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl border border-stone-200 max-w-md w-full p-6 shadow-2xl space-y-4">
-            <div className="flex items-center gap-3 text-red-600">
-              <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
-                <AlertTriangle className="w-5 h-5" />
-              </div>
-              <h3 className="font-bold text-base text-stone-900">Konfirmasi Reset Data Demo</h3>
-            </div>
-            <p className="text-xs text-stone-600 leading-relaxed">
-              Tindakan ini tidak dapat dibatalkan. Seluruh transaksi pesanan baru, catatan barang masuk/keluar, dan produk yang telah diedit akan dikembalikan ke data awal.
-            </p>
-            <div className="pt-2 flex items-center justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={() => setIsResetConfirmOpen(false)}
-                className="px-4 py-2 rounded-xl border border-stone-300 text-stone-700 font-bold text-xs"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmReset}
-                className="px-5 py-2 rounded-xl bg-red-600 text-white font-bold text-xs hover:bg-red-700"
-              >
-                Ya, Reset Sekarang
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

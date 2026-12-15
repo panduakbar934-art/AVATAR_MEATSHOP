@@ -35,6 +35,8 @@ export const AdminProducts: React.FC = () => {
     category: 'Daging Sapi' as ProductCategory,
     description: '',
     price: 120000,
+    wholesalePrice: 0,
+    wholesaleMinQty: 5,
     unit: 'kg' as 'kg' | 'pcs',
     stock: 25.0,
     cost_price: 90000,
@@ -84,6 +86,8 @@ export const AdminProducts: React.FC = () => {
       category: p.category,
       description: p.description,
       price: p.price,
+      wholesalePrice: p.wholesalePrice || 0,
+      wholesaleMinQty: p.wholesaleMinQty || 5,
       unit: p.unit,
       stock: p.stock,
       cost_price: p.cost_price || 0,
@@ -174,8 +178,9 @@ export const AdminProducts: React.FC = () => {
       return;
     }
 
-    const defaultFallbackImg =
-      'https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=800&q=80';
+    const defaultFallbackImg = '/assets/products/daging-sapi.jpg';
+    const wholesaleNum = Number(form.wholesalePrice) || 0;
+    const wholesaleMinNum = Number(form.wholesaleMinQty) || 5;
 
     if (editingProduct) {
       updateProduct(editingProduct.id, {
@@ -183,6 +188,8 @@ export const AdminProducts: React.FC = () => {
         category: form.category,
         description: form.description.trim(),
         price: priceNum,
+        wholesalePrice: wholesaleNum > 0 ? wholesaleNum : undefined,
+        wholesaleMinQty: wholesaleNum > 0 ? wholesaleMinNum : undefined,
         unit: form.unit,
         stock: stockNum,
         cost_price: Number(form.cost_price) || 0,
@@ -198,6 +205,8 @@ export const AdminProducts: React.FC = () => {
         category: form.category,
         description: form.description.trim() || `${form.name} segar pilihan Avatar Meatshop`,
         price: priceNum,
+        wholesalePrice: wholesaleNum > 0 ? wholesaleNum : undefined,
+        wholesaleMinQty: wholesaleNum > 0 ? wholesaleMinNum : undefined,
         unit: form.unit,
         stock: stockNum,
         cost_price: Number(form.cost_price) || 0,
@@ -325,8 +334,15 @@ export const AdminProducts: React.FC = () => {
                   </td>
                   <td className="py-3 px-4 font-semibold text-stone-600">{p.category}</td>
                   <td className="py-3 px-4 text-right font-black text-stone-900">
-                    {formatIDR(p.price)}
-                    <span className="text-[10px] text-stone-400 font-normal ml-0.5">/{p.unit}</span>
+                    <div>
+                      {formatIDR(p.price)}
+                      <span className="text-[10px] text-stone-400 font-normal ml-0.5">/{p.unit}</span>
+                    </div>
+                    {p.wholesalePrice && p.wholesalePrice > 0 && (
+                      <div className="text-[10px] text-emerald-700 font-semibold">
+                        Grosir: {formatIDR(p.wholesalePrice)} (≥{p.wholesaleMinQty || 5})
+                      </div>
+                    )}
                   </td>
                   <td className="py-3 px-4 text-right font-medium text-stone-500">
                     {formatIDR(p.cost_price || 0)}
@@ -345,13 +361,18 @@ export const AdminProducts: React.FC = () => {
                     </span>
                   </td>
                   <td className="py-3 px-4 text-center">
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                        p.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-stone-500'
+                    <button
+                      type="button"
+                      onClick={() => updateProduct(p.id, { isActive: !p.isActive })}
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer transition-colors ${
+                        p.isActive && p.stock > 0
+                          ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                          : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
                       }`}
+                      title="Klik untuk ubah status Tersedia / Habis"
                     >
-                      {p.isActive ? 'Aktif' : 'Nonaktif'}
-                    </span>
+                      {p.isActive && p.stock > 0 ? 'Tersedia' : p.stock <= 0 ? 'Habis' : 'Nonaktif'}
+                    </button>
                   </td>
                   <td className="py-3 px-4 text-right">
                     <div className="flex items-center justify-end gap-1">
@@ -488,7 +509,7 @@ export const AdminProducts: React.FC = () => {
 
                 <div className="flex items-center gap-1.5 text-[11px] text-stone-500 mt-1.5">
                   <Info className="w-3.5 h-3.5 text-stone-400 flex-shrink-0" />
-                  <span>Gambar DEMO tersimpan secara lokal pada perangkat ini (IndexedDB).</span>
+                  <span>Foto produk tersimpan aman di penyimpanan lokal browser (IndexedDB).</span>
                 </div>
               </div>
 
@@ -538,7 +559,7 @@ export const AdminProducts: React.FC = () => {
 
                 <div>
                   <label className="text-xs font-bold text-stone-700 block mb-1">
-                    Harga Katalog (Rp) <span className="text-[#FF3B20]">*</span>
+                    Harga Eceran (Rp) <span className="text-[#FF3B20]">*</span>
                   </label>
                   <input
                     type="number"
@@ -548,6 +569,48 @@ export const AdminProducts: React.FC = () => {
                     required
                     className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#FF3B20]"
                   />
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold text-stone-700 block mb-1">
+                    Harga Grosir (Rp, Opsional)
+                  </label>
+                  <input
+                    type="number"
+                    value={form.wholesalePrice}
+                    onChange={(e) => setForm({ ...form, wholesalePrice: Number(e.target.value) })}
+                    min={0}
+                    placeholder="0 = tidak ada harga grosir"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#FF3B20]"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold text-stone-700 block mb-1">
+                    Min. Qty Grosir ({form.unit})
+                  </label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    value={form.wholesaleMinQty}
+                    onChange={(e) => setForm({ ...form, wholesaleMinQty: Number(e.target.value) })}
+                    min={1}
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#FF3B20]"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold text-stone-700 block mb-1">
+                    Status Ketersediaan
+                  </label>
+                  <select
+                    value={form.isActive ? 'active' : 'inactive'}
+                    onChange={(e) => setForm({ ...form, isActive: e.target.value === 'active' })}
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#FF3B20]"
+                  >
+                    <option value="active">Tersedia (Tampil di Katalog)</option>
+                    <option value="inactive">Nonaktif / Disembunyikan</option>
+                  </select>
                 </div>
 
                 <div>

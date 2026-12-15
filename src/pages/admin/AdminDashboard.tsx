@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../../context/StoreContext';
 import { formatIDR, formatNumber, formatWeight } from '../../utils/currency';
+import { exportProductsToCSV, exportOrdersToCSV, exportFullBackupJSON } from '../../utils/csvHandler';
 import { PaymentProofViewer } from '../../components/PaymentProofViewer';
 import {
   ResponsiveContainer,
@@ -29,10 +30,12 @@ import {
   Calendar,
   ExternalLink,
   FileCheck2,
+  Download,
+  DatabaseBackup,
 } from 'lucide-react';
 
 export const AdminDashboard: React.FC = () => {
-  const { products, orders, settings } = useStore();
+  const { products, orders, movements, settings } = useStore();
 
   // Metrics
   const totalProducts = products.length;
@@ -85,20 +88,10 @@ export const AdminDashboard: React.FC = () => {
       });
     });
 
-    const list = Object.entries(map)
+    return Object.entries(map)
       .map(([name, qty]) => ({ name: name.split(' (')[0], qty }))
       .sort((a, b) => b.qty - a.qty)
       .slice(0, 5);
-
-    if (list.length === 0) {
-      return [
-        { name: 'Sirloin Steak', qty: 25 },
-        { name: 'Ayam Karkas', qty: 40 },
-        { name: 'Dada Fillet', qty: 18 },
-        { name: 'Bakso Urat', qty: 15 },
-      ];
-    }
-    return list;
   }, [orders]);
 
   // Chart 3: Category Distribution
@@ -121,7 +114,7 @@ export const AdminDashboard: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span className="text-xs font-bold text-[#FF3B20] uppercase tracking-wider">
-            Simulasi Operasional
+            Ringkasan Operasional
           </span>
           <h1
             className="text-2xl sm:text-3xl font-black text-[#191919] tracking-tight mt-0.5"
@@ -187,20 +180,20 @@ export const AdminDashboard: React.FC = () => {
             </div>
           </div>
           <div className="text-3xl font-black text-[#191919]">{totalOrders}</div>
-          <div className="text-[11px] text-stone-500">Pesanan masuk di LocalStorage</div>
+          <div className="text-[11px] text-stone-500">Total pesanan masuk tercatat</div>
         </div>
 
         <div className="bg-white p-6 rounded-3xl border border-stone-200/80 shadow-xs space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-stone-400 uppercase tracking-wider">
-              Pendapatan DEMO
+              Total Pendapatan
             </span>
             <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
               <TrendingUp className="w-5 h-5" />
             </div>
           </div>
           <div className="text-2xl font-black text-[#191919] truncate">{formatIDR(totalRevenue)}</div>
-          <div className="text-[11px] text-stone-500">Simulasi omset penjualan toko</div>
+          <div className="text-[11px] text-stone-500">Akumulasi omset pesanan aktif</div>
         </div>
       </div>
 
@@ -210,7 +203,7 @@ export const AdminDashboard: React.FC = () => {
         <div className="lg:col-span-8 bg-white p-6 rounded-3xl border border-stone-200/80 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-bold text-base text-[#191919]">Tren Penjualan (DEMO)</h3>
+              <h3 className="font-bold text-base text-[#191919]">Tren Penjualan</h3>
               <p className="text-xs text-stone-400">Total nilai pesanan per hari</p>
             </div>
             <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-stone-100 text-stone-700">
@@ -360,42 +353,48 @@ export const AdminDashboard: React.FC = () => {
           </div>
 
           <div className="divide-y divide-stone-100">
-            {recentOrders.map((order) => (
-              <div key={order.id} className="py-3 flex items-center justify-between text-xs">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-stone-900">{order.id}</span>
-                    <span
-                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                        order.orderStatus === 'Selesai'
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : order.orderStatus === 'Dibatalkan'
-                          ? 'bg-red-50 text-red-600'
-                          : 'bg-amber-50 text-amber-700'
-                      }`}
-                    >
-                      {order.orderStatus}
-                    </span>
-                  </div>
-                  <div className="text-stone-500 mt-0.5">
-                    {order.customerName} • {order.items.length} item
-                  </div>
-                </div>
-
-                <div className="text-right">
-                  <div className="font-bold text-stone-900">{formatIDR(order.total)}</div>
-                  <div className="text-[10px] text-stone-400 uppercase flex items-center justify-end gap-1">
-                    <span>{order.paymentMethod}</span>
-                    {order.paymentProof && (
-                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 font-bold normal-case">
-                        <FileCheck2 className="w-2.5 h-2.5" />
-                        Bukti
-                      </span>
-                    )}
-                  </div>
-                </div>
+            {recentOrders.length === 0 ? (
+              <div className="py-8 text-center text-xs text-stone-400">
+                Belum ada pesanan masuk. Pesanan baru dari pelanggan akan otomatis muncul di sini.
               </div>
-            ))}
+            ) : (
+              recentOrders.map((order) => (
+                <div key={order.id} className="py-3 flex items-center justify-between text-xs">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono font-bold text-stone-900">{order.id}</span>
+                      <span
+                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                          order.orderStatus === 'Selesai'
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : order.orderStatus === 'Dibatalkan'
+                            ? 'bg-red-50 text-red-600'
+                            : 'bg-amber-50 text-amber-700'
+                        }`}
+                      >
+                        {order.orderStatus}
+                      </span>
+                    </div>
+                    <div className="text-stone-500 mt-0.5">
+                      {order.customerName} • {order.items.length} item
+                    </div>
+                  </div>
+
+                  <div className="text-right">
+                    <div className="font-bold text-stone-900">{formatIDR(order.total)}</div>
+                    <div className="text-[10px] text-stone-400 uppercase flex items-center justify-end gap-1">
+                      <span>{order.paymentMethod}</span>
+                      {order.paymentProof && (
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 font-bold normal-case">
+                          <FileCheck2 className="w-2.5 h-2.5" />
+                          Bukti
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>
@@ -446,6 +445,48 @@ export const AdminDashboard: React.FC = () => {
             ))}
           </div>
         )}
+      </div>
+
+      {/* Export & Backup Data Operasional */}
+      <div className="bg-white p-6 rounded-3xl border border-stone-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-stone-100 text-stone-700 flex items-center justify-center flex-shrink-0">
+            <DatabaseBackup className="w-5 h-5 text-[#FF3B20]" />
+          </div>
+          <div>
+            <h3 className="font-bold text-base text-[#191919]">Export &amp; Backup Data Operasional</h3>
+            <p className="text-xs text-stone-500 mt-0.5">
+              Unduh cadangan katalog produk, riwayat pesanan, atau backup lengkap toko kapan saja.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => exportProductsToCSV(products)}
+            className="px-3.5 py-2 rounded-xl border border-stone-200 hover:bg-stone-50 text-stone-700 text-xs font-bold flex items-center gap-1.5 transition-colors"
+          >
+            <Download className="w-3.5 h-3.5 text-stone-500" />
+            <span>Produk (.CSV)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => exportOrdersToCSV(orders)}
+            className="px-3.5 py-2 rounded-xl border border-stone-200 hover:bg-stone-50 text-stone-700 text-xs font-bold flex items-center gap-1.5 transition-colors"
+          >
+            <Download className="w-3.5 h-3.5 text-stone-500" />
+            <span>Pesanan (.CSV)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => exportFullBackupJSON({ products, orders, movements, settings })}
+            className="px-4 py-2 rounded-xl bg-[#191919] hover:bg-black text-white text-xs font-bold flex items-center gap-1.5 transition-colors"
+          >
+            <DatabaseBackup className="w-3.5 h-3.5 text-[#FF3B20]" />
+            <span>Backup Lengkap (.JSON)</span>
+          </button>
+        </div>
       </div>
     </div>
   );

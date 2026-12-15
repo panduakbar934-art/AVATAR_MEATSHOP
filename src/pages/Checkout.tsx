@@ -19,13 +19,13 @@ import {
 
 export const Checkout: React.FC = () => {
   const { cart, clearCart } = useCart();
-  const { settings, createOrder } = useStore();
+  const { settings, createOrder, customerUser } = useStore();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
   // Form state
-  const [customerName, setCustomerName] = useState('');
-  const [customerPhone, setCustomerPhone] = useState('');
+  const [customerName, setCustomerName] = useState(customerUser?.name || '');
+  const [customerPhone, setCustomerPhone] = useState(customerUser?.phone || '');
   const [customerAddress, setCustomerAddress] = useState('');
   const [orderNotes, setOrderNotes] = useState('');
   const [fulfillmentMethod, setFulfillmentMethod] = useState<FulfillmentMethod>('delivery');
@@ -330,7 +330,7 @@ export const Checkout: React.FC = () => {
               <span className="w-6 h-6 rounded-full bg-[#FF3B20] text-white text-xs flex items-center justify-center font-bold">
                 3
               </span>
-              <span>Metode Pembayaran (Simulasi DEMO)</span>
+              <span>Metode Pembayaran</span>
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">

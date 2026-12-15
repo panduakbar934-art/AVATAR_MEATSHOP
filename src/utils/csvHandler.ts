@@ -1,4 +1,4 @@
-import { Product, Order, InventoryMovement } from '../types';
+import { Product, Order, InventoryMovement, StoreSettings } from '../types';
 
 export const CSV_EXPECTED_HEADERS = [
   'product_id',
@@ -142,6 +142,34 @@ export function exportMovementsToCSV(movements: InventoryMovement[]): void {
   );
   const csvContent = [headers.join(','), ...rows].join('\n');
   downloadCSV(`avatar_meatshop_movements_${new Date().toISOString().slice(0, 10)}.csv`, csvContent);
+}
+
+/**
+ * Export full operational backup (products, orders, inventory movements, settings) as JSON
+ */
+export function exportFullBackupJSON(payload: {
+  products: Product[];
+  orders: Order[];
+  movements: InventoryMovement[];
+  settings: StoreSettings;
+}): void {
+  const backupData = {
+    exportedAt: new Date().toISOString(),
+    app: 'Avatar Meatshop',
+    ...payload,
+  };
+  const blob = new Blob([JSON.stringify(backupData, null, 2)], {
+    type: 'application/json;charset=utf-8;',
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.setAttribute('href', url);
+  link.setAttribute('download', `avatar_meatshop_backup_${new Date().toISOString().slice(0, 10)}.json`);
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }
 
 /**

@@ -16,6 +16,8 @@ export interface Product {
   category: ProductCategory;
   description: string;
   price: number; // single catalog price per unit (per kg or per pcs)
+  wholesalePrice?: number; // optional wholesale price per unit
+  wholesaleMinQty?: number; // minimum qty for wholesale price
   unit: ProductUnit;
   stock: number; // available stock in kg (decimal allowed e.g. 15.5) or pcs
   image: string; // default/fallback photo url
@@ -99,6 +101,14 @@ export interface InventoryMovement {
   costPrice?: number;
   date: string;
   notes: string;
+}
+
+export interface CustomerUser {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  createdAt: string;
 }
 
 export interface StoreSettings {

@@ -1,33 +1,48 @@
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useStore } from '../../context/StoreContext';
 import { useToast } from '../../components/Toast';
 import { BrandLogo } from '../../components/BrandLogo';
-import { Lock, User, KeyRound, ArrowRight, ShieldCheck, ChevronLeft } from 'lucide-react';
+import { Mail, KeyRound, ArrowRight, ChevronLeft } from 'lucide-react';
 
 export const AdminLogin: React.FC = () => {
   const { loginAdmin, isAdmin } = useStore();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const [username, setUsername] = useState('admin');
-  const [password, setPassword] = useState('avatar123');
+  const fromPath =
+    (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/admin/dashboard';
 
-  // If already logged in, redirect
-  React.useEffect(() => {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
+  useEffect(() => {
     if (isAdmin) {
-      navigate('/admin');
+      navigate(fromPath, { replace: true });
     }
-  }, [isAdmin, navigate]);
+  }, [isAdmin, navigate, fromPath]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const success = loginAdmin(username, password);
+    const envConfigured =
+      Boolean((import.meta.env.VITE_ADMIN_EMAIL || '').trim()) &&
+      Boolean((import.meta.env.VITE_ADMIN_PASS || '').trim());
+
+    if (!envConfigured) {
+      showToast(
+        'Konfigurasi admin (VITE_ADMIN_EMAIL & VITE_ADMIN_PASS) belum diatur di environment variables.',
+        'error'
+      );
+      return;
+    }
+
+    const success = loginAdmin(email, password);
     if (success) {
       showToast('Login berhasil. Selamat datang di Panel Admin Avatar Meatshop.', 'success');
-      navigate('/admin');
+      navigate(fromPath, { replace: true });
     } else {
-      showToast('Kredensial salah. Gunakan username: admin dan password: avatar123', 'error');
+      showToast('Email atau password admin tidak valid.', 'error');
     }
   };
 
@@ -54,35 +69,23 @@ export const AdminLogin: React.FC = () => {
               Admin Dashboard Login
             </h1>
             <p className="text-stone-500 text-xs">
-              Simulasi akses manajemen produk, stok inventaris, dan transaksi.
+              Masuk untuk mengelola katalog produk, stok inventaris, dan pesanan pelanggan.
             </p>
-          </div>
-
-          {/* Demo credentials hint box */}
-          <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-900 text-xs space-y-1">
-            <div className="font-bold flex items-center gap-1.5 text-amber-800">
-              <ShieldCheck className="w-4 h-4 text-amber-600" />
-              <span>Kredensial Demo (Sesuai PRD):</span>
-            </div>
-            <div className="font-mono text-[11px] pt-1">
-              Username: <strong className="text-stone-900">admin</strong>
-              <br />
-              Password: <strong className="text-stone-900">avatar123</strong>
-            </div>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="text-xs font-bold text-stone-700 block mb-1">Username</label>
+              <label className="text-xs font-bold text-stone-700 block mb-1">Email Admin</label>
               <div className="relative">
                 <input
-                  type="text"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="admin@avatarmeatshop.com"
                   required
                   className="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-2.5 text-sm pl-10 focus:outline-none focus:ring-2 focus:ring-[#FF3B20] focus:bg-white"
                 />
-                <User className="w-4 h-4 text-stone-400 absolute left-3.5 top-3" />
+                <Mail className="w-4 h-4 text-stone-400 absolute left-3.5 top-3" />
               </div>
             </div>
 
@@ -93,6 +96,7 @@ export const AdminLogin: React.FC = () => {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Masukkan password admin"
                   required
                   className="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-2.5 text-sm pl-10 focus:outline-none focus:ring-2 focus:ring-[#FF3B20] focus:bg-white"
                 />

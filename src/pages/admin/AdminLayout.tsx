@@ -13,42 +13,22 @@ import {
   ExternalLink,
   Menu,
   X,
-  RotateCcw,
-  Sparkles,
 } from 'lucide-react';
 
 export const AdminLayout: React.FC = () => {
-  const { isAdmin, logoutAdmin, resetDemo } = useStore();
+  const { logoutAdmin } = useStore();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
-  // Auth Guard
-  React.useEffect(() => {
-    if (!isAdmin) {
-      navigate('/admin/login');
-    }
-  }, [isAdmin, navigate]);
-
-  if (!isAdmin) {
-    return null;
-  }
-
   const handleLogout = () => {
     logoutAdmin();
     showToast('Anda telah keluar dari panel admin.', 'info');
-    navigate('/');
-  };
-
-  const handleResetDemo = () => {
-    if (window.confirm('Reset semua data demo ke kondisi bawaan? Semua pesanan dan stok baru akan dipulihkan ke awal.')) {
-      resetDemo();
-      showToast('Data demo berhasil direset ke kondisi awal.', 'info');
-    }
+    navigate('/admin/login');
   };
 
   const navItems = [
-    { name: 'Dashboard Overview', path: '/admin', icon: <LayoutDashboard className="w-4 h-4" />, end: true },
+    { name: 'Dashboard Overview', path: '/admin/dashboard', icon: <LayoutDashboard className="w-4 h-4" />, end: true },
     { name: 'Manajemen Produk', path: '/admin/products', icon: <Package className="w-4 h-4" /> },
     { name: 'Inventaris & Stok', path: '/admin/inventory', icon: <Boxes className="w-4 h-4" /> },
     { name: 'Kelola Pesanan', path: '/admin/orders', icon: <ClipboardList className="w-4 h-4" /> },
@@ -130,14 +110,6 @@ export const AdminLayout: React.FC = () => {
               <span>Lihat Website Toko</span>
             </span>
           </Link>
-
-          <button
-            onClick={handleResetDemo}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-stone-400 hover:text-amber-400 hover:bg-stone-800/60 transition-colors text-left"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset Data Demo</span>
-          </button>
 
           <button
             onClick={handleLogout}

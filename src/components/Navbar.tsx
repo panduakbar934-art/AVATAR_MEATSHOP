@@ -2,10 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { BrandLogo } from './BrandLogo';
 import { useCart } from '../context/CartContext';
-import { ShoppingBag, Search, Menu, X, ArrowRight } from 'lucide-react';
+import { useStore } from '../context/StoreContext';
+import { ShoppingBag, Search, Menu, X, ArrowRight, User, LogOut } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
   const { totals, openCart } = useCart();
+  const { customerUser, isCustomer, logoutCustomer } = useStore();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -127,6 +129,32 @@ export const Navbar: React.FC = () => {
               )}
             </button>
 
+            {/* Customer Account Menu */}
+            {isCustomer && customerUser ? (
+              <div className="hidden sm:flex items-center gap-2 pl-1">
+                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-100 border border-stone-200 text-xs font-semibold text-stone-800">
+                  <User className="w-3.5 h-3.5 text-[#FF3B20]" />
+                  <span className="max-w-[100px] truncate">{customerUser.name}</span>
+                </div>
+                <button
+                  onClick={logoutCustomer}
+                  className="p-2 text-stone-500 hover:text-red-600 hover:bg-red-50 rounded-full transition-colors"
+                  title="Keluar Akun Pembeli"
+                  aria-label="Keluar Akun Pembeli"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-stone-300 hover:border-[#FF3B20] text-stone-700 hover:text-[#FF3B20] text-xs font-bold transition-colors"
+              >
+                <User className="w-3.5 h-3.5" />
+                <span>Masuk</span>
+              </Link>
+            )}
+
             {/* CTA Button: Pesan Sekarang */}
             <Link
               to="/products"
@@ -190,13 +218,27 @@ export const Navbar: React.FC = () => {
                   <span>Pesan Sekarang</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
-                <Link
-                  to="/admin"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="w-full text-center py-2 text-xs text-stone-500 hover:text-stone-900"
-                >
-                  Akses Admin Dashboard (Demo)
-                </Link>
+                {isCustomer && customerUser ? (
+                  <button
+                    onClick={() => {
+                      logoutCustomer();
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:text-red-600"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>Keluar ({customerUser.name})</span>
+                  </button>
+                ) : (
+                  <Link
+                    to="/login"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:text-[#FF3B20]"
+                  >
+                    <User className="w-3.5 h-3.5" />
+                    <span>Masuk / Daftar Pembeli</span>
+                  </Link>
+                )}
               </div>
             </nav>
           </div>

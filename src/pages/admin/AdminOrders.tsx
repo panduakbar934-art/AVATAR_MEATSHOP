@@ -4,7 +4,7 @@ import { useToast } from '../../components/Toast';
 import { Order, OrderStatus, PaymentStatus } from '../../types';
 import { formatIDR, formatWeight } from '../../utils/currency';
 import { generateAdminOrderContactUrl } from '../../utils/whatsapp';
-import { exportOrdersToCSV } from '../../utils/csvHandler';
+import { exportOrdersToCSV, exportFullBackupJSON } from '../../utils/csvHandler';
 import { PaymentProofViewer } from '../../components/PaymentProofViewer';
 import {
   ClipboardList,
@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 
 export const AdminOrders: React.FC = () => {
-  const { orders, updateOrderStatus, updatePaymentStatus, cancelOrder } = useStore();
+  const { products, orders, movements, settings, updateOrderStatus, updatePaymentStatus, cancelOrder } = useStore();
   const { showToast } = useToast();
 
   const [selectedStatus, setSelectedStatus] = useState<string>('Semua');
@@ -86,13 +86,22 @@ export const AdminOrders: React.FC = () => {
           </h1>
         </div>
 
-        <button
-          onClick={() => exportOrdersToCSV(orders)}
-          className="px-4 py-2.5 rounded-xl border border-stone-300 hover:bg-white text-stone-700 text-xs font-bold transition-colors flex items-center gap-1.5 shadow-xs"
-        >
-          <Download className="w-3.5 h-3.5 text-stone-500" />
-          <span>Ekspor Pesanan (.CSV)</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => exportOrdersToCSV(orders)}
+            className="px-4 py-2.5 rounded-xl border border-stone-300 hover:bg-white text-stone-700 text-xs font-bold transition-colors flex items-center gap-1.5 shadow-xs"
+          >
+            <Download className="w-3.5 h-3.5 text-stone-500" />
+            <span>Ekspor Pesanan (.CSV)</span>
+          </button>
+          <button
+            onClick={() => exportFullBackupJSON({ products, orders, movements, settings })}
+            className="px-4 py-2.5 rounded-xl bg-[#191919] hover:bg-black text-white text-xs font-bold transition-colors flex items-center gap-1.5 shadow-xs"
+          >
+            <Download className="w-3.5 h-3.5 text-[#FF3B20]" />
+            <span>Backup (.JSON)</span>
+          </button>
+        </div>
       </div>
 
       {/* Filter and Search Bar */}
@@ -156,8 +165,10 @@ export const AdminOrders: React.FC = () => {
             <tbody className="divide-y divide-stone-100">
               {filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="py-8 text-center text-stone-400">
-                    Tidak ada transaksi yang cocok dengan filter.
+                  <td colSpan={9} className="py-10 text-center text-stone-400">
+                    {orders.length === 0
+                      ? 'Belum ada pesanan masuk.'
+                      : 'Tidak ada transaksi yang cocok dengan filter.'}
                   </td>
                 </tr>
               ) : (

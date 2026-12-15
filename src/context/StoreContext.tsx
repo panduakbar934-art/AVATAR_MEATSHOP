@@ -6,6 +6,7 @@ import {
   StoreSettings,
   OrderStatus,
   PaymentStatus,
+  CustomerUser,
 } from '../types';
 import {
   loadProducts,
@@ -18,7 +19,10 @@ import {
   saveSettings,
   loadAdminAuth,
   saveAdminAuth,
-  resetAllDemoData,
+  loadCustomerAuth,
+  saveCustomerAuth,
+  loadCustomerAccounts,
+  saveCustomerAccounts,
 } from '../utils/storage';
 import { generateOrderId } from '../utils/pricing';
 
@@ -28,6 +32,8 @@ interface StoreContextType {
   movements: InventoryMovement[];
   settings: StoreSettings;
   isAdmin: boolean;
+  customerUser: CustomerUser | null;
+  isCustomer: boolean;
   addProduct: (product: Omit<Product, 'id'>) => Product;
   updateProduct: (id: string, updates: Partial<Product>) => void;
   deleteProduct: (id: string) => void;
@@ -39,9 +45,11 @@ interface StoreContextType {
   updatePaymentStatus: (orderId: string, status: PaymentStatus) => void;
   cancelOrder: (orderId: string, reason?: string) => void;
   updateSettings: (newSettings: Partial<StoreSettings>) => void;
-  resetDemo(): Promise<void>;
-  loginAdmin: (user: string, pass: string) => boolean;
+  loginAdmin: (email: string, pass: string) => boolean;
   logoutAdmin: () => void;
+  loginCustomer: (email: string, pass: string) => { success: boolean; message?: string };
+  registerCustomer: (name: string, email: string, phone: string, pass: string) => { success: boolean; message?: string };
+  logoutCustomer: () => void;
 }
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
@@ -52,6 +60,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [movements, setMovements] = useState<InventoryMovement[]>([]);
   const [settings, setSettings] = useState<StoreSettings>(loadSettings());
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
+  const [customerUser, setCustomerUser] = useState<CustomerUser | null>(null);
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
@@ -60,6 +69,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setMovements(loadMovements());
     setSettings(loadSettings());
     setIsAdmin(loadAdminAuth());
+    setCustomerUser(loadCustomerAuth());
     setIsInitialized(true);
   }, []);
 
@@ -355,16 +365,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     saveSettings(updated);
   };
 
-  const resetDemo = async () => {
-    await resetAllDemoData();
-    setProducts(loadProducts());
-    setOrders(loadOrders());
-    setMovements(loadMovements());
-    setSettings(loadSettings());
-  };
-
-  const loginAdmin = (user: string, pass: string): boolean => {
-    if (user.trim() === 'admin' && pass.trim() === 'avatar123') {
+  const loginAdmin = (email: string, pass: string): boolean => {
+    const expectedEmail = (import.meta.env.VITE_ADMIN_EMAIL || '').trim().toLowerCase();
+    const expectedPass = (import.meta.env.VITE_ADMIN_PASS || '').trim();
+    if (!expectedEmail || !expectedPass) {
+      return false;
+    }
+    if (email.trim().toLowerCase() === expectedEmail && pass.trim() === expectedPass) {
       setIsAdmin(true);
       saveAdminAuth(true);
       return true;
@@ -375,6 +382,64 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const logoutAdmin = () => {
     setIsAdmin(false);
     saveAdminAuth(false);
+  };
+
+  const loginCustomer = (email: string, pass: string): { success: boolean; message?: string } => {
+    const cleanEmail = email.trim().toLowerCase();
+    const accounts = loadCustomerAccounts();
+    const matched = accounts.find(
+      (acc) => acc.email.toLowerCase() === cleanEmail && acc.password === pass
+    );
+    if (!matched) {
+      return { success: false, message: 'Email atau password tidak sesuai.' };
+    }
+    const sessionUser: CustomerUser = {
+      id: matched.id,
+      name: matched.name,
+      email: matched.email,
+      phone: matched.phone,
+      createdAt: matched.createdAt,
+    };
+    setCustomerUser(sessionUser);
+    saveCustomerAuth(sessionUser);
+    return { success: true };
+  };
+
+  const registerCustomer = (
+    name: string,
+    email: string,
+    phone: string,
+    pass: string
+  ): { success: boolean; message?: string } => {
+    const cleanEmail = email.trim().toLowerCase();
+    const accounts = loadCustomerAccounts();
+    if (accounts.some((acc) => acc.email.toLowerCase() === cleanEmail)) {
+      return { success: false, message: 'Email sudah terdaftar. Silakan masuk dengan akun Anda.' };
+    }
+    const newAccount = {
+      id: `CUST-${Date.now()}`,
+      name: name.trim(),
+      email: cleanEmail,
+      phone: phone.trim(),
+      password: pass,
+      createdAt: new Date().toISOString(),
+    };
+    saveCustomerAccounts([newAccount, ...accounts]);
+    const sessionUser: CustomerUser = {
+      id: newAccount.id,
+      name: newAccount.name,
+      email: newAccount.email,
+      phone: newAccount.phone,
+      createdAt: newAccount.createdAt,
+    };
+    setCustomerUser(sessionUser);
+    saveCustomerAuth(sessionUser);
+    return { success: true };
+  };
+
+  const logoutCustomer = () => {
+    setCustomerUser(null);
+    saveCustomerAuth(null);
   };
 
   if (!isInitialized) {
@@ -389,6 +454,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         movements,
         settings,
         isAdmin,
+        customerUser,
+        isCustomer: Boolean(customerUser),
         addProduct,
         updateProduct,
         deleteProduct,
@@ -400,9 +467,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         updatePaymentStatus,
         cancelOrder,
         updateSettings,
-        resetDemo,
         loginAdmin,
         logoutAdmin,
+        loginCustomer,
+        registerCustomer,
+        logoutCustomer,
       }}
     >
       {children}

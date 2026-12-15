@@ -144,10 +144,10 @@ export const Footer: React.FC = () => {
               Bantuan
             </Link>
             <Link
-              to={isAdmin ? '/admin' : '/admin/login'}
+              to={isAdmin ? '/admin/dashboard' : '/admin/login'}
               className="text-stone-400 hover:text-[#FF3B20] transition-colors font-medium flex items-center gap-1"
             >
-              <span>{isAdmin ? 'Dashboard Admin' : 'Admin Demo'}</span>
+              <span>{isAdmin ? 'Dashboard Admin' : 'Portal Admin'}</span>
             </Link>
           </div>
         </div>

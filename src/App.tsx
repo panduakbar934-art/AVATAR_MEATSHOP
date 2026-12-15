@@ -1,9 +1,9 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useLocation, Outlet } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation, Outlet, Navigate } from 'react-router-dom';
 import { StoreProvider } from './context/StoreContext';
 import { CartProvider } from './context/CartContext';
 import { ToastProvider } from './components/Toast';
-import { DemoBanner } from './components/DemoBadge';
+import { ProtectedRoute } from './components/ProtectedRoute';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
@@ -20,6 +20,8 @@ import { OrderSuccess } from './pages/OrderSuccess';
 import { OrderHistory } from './pages/OrderHistory';
 import { About } from './pages/About';
 import { Contact } from './pages/Contact';
+import { CustomerLogin } from './pages/CustomerLogin';
+import { CustomerRegister } from './pages/CustomerRegister';
 
 // Admin Pages
 import { AdminLogin } from './pages/admin/AdminLogin';
@@ -47,7 +49,6 @@ const ScrollToTop: React.FC = () => {
 const CustomerLayout: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F7F5] text-[#202020]">
-      <DemoBanner />
       <Navbar />
       <main className="flex-1">
         <Outlet />
@@ -79,12 +80,22 @@ export default function App() {
                 <Route path="/orders" element={<OrderHistory />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<Contact />} />
+                <Route path="/login" element={<CustomerLogin />} />
+                <Route path="/register" element={<CustomerRegister />} />
               </Route>
 
               {/* Admin Routes */}
               <Route path="/admin/login" element={<AdminLogin />} />
-              <Route path="/admin" element={<AdminLayout />}>
-                <Route index element={<AdminDashboard />} />
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute role="admin">
+                    <AdminLayout />
+                  </ProtectedRoute>
+                }
+              >
+                <Route index element={<Navigate to="/admin/dashboard" replace />} />
+                <Route path="dashboard" element={<AdminDashboard />} />
                 <Route path="products" element={<AdminProducts />} />
                 <Route path="inventory" element={<AdminInventory />} />
                 <Route path="orders" element={<AdminOrders />} />

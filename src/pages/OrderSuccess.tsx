@@ -62,7 +62,7 @@ export const OrderSuccess: React.FC = () => {
             Terima Kasih, {order.customerName}!
           </h1>
           <p className="text-stone-500 text-sm max-w-md mx-auto mt-2 leading-relaxed">
-            Pesanan Anda telah masuk ke sistem simulasi toko. Silakan konfirmasikan pesanan langsung ke WhatsApp kami untuk proses penyiapan potongan daging.
+            Pesanan Anda telah berhasil dicatat. Silakan konfirmasikan pesanan langsung ke WhatsApp kami untuk proses penyiapan potongan daging segar Anda.
           </p>
         </div>
 
