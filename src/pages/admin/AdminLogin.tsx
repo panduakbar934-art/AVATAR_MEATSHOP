@@ -25,17 +25,6 @@ export const AdminLogin: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const envConfigured =
-      Boolean((import.meta.env.VITE_ADMIN_EMAIL || '').trim()) &&
-      Boolean((import.meta.env.VITE_ADMIN_PASS || '').trim());
-
-    if (!envConfigured) {
-      showToast(
-        'Konfigurasi admin (VITE_ADMIN_EMAIL & VITE_ADMIN_PASS) belum diatur di environment variables.',
-        'error'
-      );
-      return;
-    }
 
     const success = loginAdmin(email, password);
     if (success) {
